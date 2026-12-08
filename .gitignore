@@ -1,0 +1,30 @@
+# Cache Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+env/
+env_general/
+
+# Rahasia (password, API key)
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Pengaturan editor dan file sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Log
+*.log
+
+# Dataset dan model berukuran besar (opsional)
+data/
+*.pkl
+*.h5
+*.pt
