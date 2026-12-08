@@ -40,6 +40,7 @@ GALAT_TEKS = "#8A1038"
 GAGAL = "#8E1B40"
 
 TINGGI_PLOT = 360          # piksel
+TINGGI_KONTROL = 40        # tinggi semua tombol dan isian di baris kontrol
 AMBANG_PERINGATAN = 20.0   # detik; di atas ini munculkan konfirmasi
 
 HOST = "127.0.0.1"   # hanya dari komputer ini. Ganti "0.0.0.0" kalau mau dibuka dari HP.
@@ -252,6 +253,29 @@ def opsi_grafik():
 ui.query("body").style("background: " + GROUND)
 ui.query(".nicegui-content").classes("p-0 gap-0")
 
+# Semua kontrol dibuat setinggi TINGGI_KONTROL, dan tiap kelompok pilihan
+# diberi kotak bergaris dengan sekat di antara pilihannya, seperti di mockup.
+ui.add_head_html("""
+<style>
+  .baris-kontrol .q-btn {{ height: {t}px; }}
+  .baris-kontrol .q-field--outlined .q-field__control {{
+      height: {t}px; min-height: {t}px;
+  }}
+  .kotak-pilihan {{
+      border: 1px solid {tinta};
+      border-radius: 4px;
+      overflow: hidden;
+      height: {t}px;
+  }}
+  .kotak-pilihan .q-btn {{
+      border-radius: 0;
+      padding-left: 15px;
+      padding-right: 15px;
+  }}
+  .kotak-pilihan .q-btn + .q-btn {{ border-left: 1px solid {tinta}; }}
+</style>
+""".format(t=TINGGI_KONTROL, tinta=TINTA))
+
 # ----- band kepala -----
 with ui.row().classes("w-full items-baseline gap-5 px-10 py-4").style("background: " + BAND):
     ui.label("Counting inversions").classes("text-xl font-bold grow").style("color: #FFFFFF")
@@ -259,30 +283,38 @@ with ui.row().classes("w-full items-baseline gap-5 px-10 py-4").style("backgroun
         .classes("text-sm").style("color: " + BAND_TEKS)
 
 # ----- baris kontrol -----
-with ui.row().classes("w-full items-end gap-8 px-10 py-5").style(
+PROPS_PILIHAN = "no-caps unelevated dense color=white text-color=dark toggle-color=primary"
+
+
+def label_kecil(teks_label):
+    ui.label(teks_label).classes("text-xs").style("color: " + SEKUNDER)
+
+
+with ui.row().classes("baris-kontrol w-full items-end gap-10 px-10 py-5").style(
         "background: " + SURFACE + "; border-bottom: 1px solid " + GRID):
 
     with ui.column().classes("gap-2"):
-        ui.label("Algoritma").classes("text-xs").style("color: " + SEKUNDER)
+        label_kecil("Algoritma")
         pilih_algoritma = ui.toggle(
             {"keduanya": "Keduanya", "iteratif": "Iteratif", "rekursif": "Rekursif"},
             value="keduanya",
-        ).props("unelevated no-caps dense")
+        ).props(PROPS_PILIHAN).classes("kotak-pilihan")
 
     with ui.column().classes("gap-2"):
-        ui.label("Susunan data").classes("text-xs").style("color: " + SEKUNDER)
+        label_kecil("Susunan data")
         pilih_skenario = ui.toggle(
             {"acak": "Acak", "terurut": "Terurut",
              "terbalik": "Terbalik", "selang-seling": "Selang-seling"},
             value="acak",
-        ).props("unelevated no-caps dense")
+        ).props(PROPS_PILIHAN).classes("kotak-pilihan")
 
     with ui.column().classes("gap-2"):
-        ui.label("n terbesar").classes("text-xs").style("color: " + SEKUNDER)
-        input_n = ui.input(value=str(logika.N_MAKS_BATAS)).props("outlined dense") \
+        label_kecil("n terbesar")
+        input_n = ui.input(value=str(logika.N_MAKS_BATAS)) \
+            .props("outlined dense") \
             .classes("w-32").style("font-family: monospace")
 
-    area_tombol = ui.row().classes("items-center gap-5")
+    area_tombol = ui.row().classes("items-end gap-4")
 
 
 @ui.refreshable
@@ -300,7 +332,8 @@ def isi_tombol():
         langkah = nilai // logika.JUMLAH_TITIK
         ui.label("{} titik, jarak {}. Perkiraan {:.0f} detik.".format(
             logika.JUMLAH_TITIK, angka(langkah, 0), detik)) \
-            .classes("text-xs").style("color: " + SEKUNDER + "; max-width: 230px")
+            .classes("text-xs self-center").style(
+                "color: " + SEKUNDER + "; max-width: 210px; line-height: 1.5")
 
 
 with area_tombol:
